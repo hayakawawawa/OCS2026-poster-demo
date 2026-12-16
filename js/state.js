@@ -24,3 +24,16 @@ const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: r
 // $ / $$: document.querySelector / querySelectorAll の短縮形。$$ は配列を返す（forEach 等をそのまま使える）。
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+
+// DIST：配布版（ポスターの QR から開いたスマホ）かどうか。画面の短辺が 600 px 未満なら配布版とみなす（iPad は 768 px 以上）。
+//   URL に ?mode=phone を付けると PC でも配布版を確認でき、?mode=booth で iPad（展示）版に固定できる。
+//   配布版では：発表情報を左上と末尾に出す／しばらく操作がないと停止／画面スリープを妨げない／計算の頻度を下げる。
+const DIST = (() => {
+  const m = new URLSearchParams(location.search).get('mode');
+  if (m === 'phone') return true;
+  if (m === 'booth') return false;
+  return Math.min(screen.width, screen.height) < 600;
+})();
+document.documentElement.classList.toggle('dist', DIST);
+// idlePaused：配布版で無操作のため一時停止中か（controls.js が切り替え、sim.js / main.js が参照）。
+let idlePaused = false;

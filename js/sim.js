@@ -53,9 +53,11 @@ function initSim(){
 // pump: 「次の 1 ブロックを計算させる」入口。1 ブロックの結果が来るたびに onResult から再び呼ばれ、回り続ける。
 function pump(){
   // 計算中、またはタブが裏（非表示）のときは投げない。
-  if (pending || document.hidden) return;
+  // 配布版で無操作のため一時停止中のときも投げない。
+  if (pending || document.hidden || idlePaused) return;
   // 投入間隔を最低 50ms に制限（＝最大 20 ブロック/秒）。早すぎる連投を防ぐ。
-  const now = performance.now(), wait = 50 - (now - lastReq);
+  // 配布版（スマホ）は電池と発熱を考えて 100ms（最大 10 ブロック/秒）にする。
+  const now = performance.now(), wait = (DIST ? 100 : 50) - (now - lastReq);
   if (wait > 0) { setTimeout(pump, wait); return; }
   lastReq = now; pending = true;
   // 現在の UI 状態 st をコピーして渡す（計算中に st が変わっても今回の結果はブレない）。

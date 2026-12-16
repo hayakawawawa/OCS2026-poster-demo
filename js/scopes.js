@@ -52,25 +52,59 @@ function drawScopeBg(s){
   ctx.fillStyle = T.scopeText; ctx.font = `${11 * d}px "IBM Plex Sans JP", "Hiragino Sans", sans-serif`;
   // 表示しているのは X 偏波のコンスタレーション。
   ctx.fillText('X 偏波', 8 * d, S - 8 * d);
-  // 前景キャンバス（受信点）はここでクリアしておく。
+  // 前景キャンバス（受信点）はクリアし、保持している点群があれば描き直す（リサイズ・テーマ変更直後も点が消えないように）。
   const fg = sc.fg.getContext('2d'); fg.setTransform(1,0,0,1,0,0); fg.clearRect(0, 0, S, S);
+  renderScopePts(s);
 }
-// drawScopePts：最新ブロックの受信点を前景へ描く。毎ブロック呼ばれ、残像を少しずつ消しながら上書き。
+// 点群の見せ方は、表示画面の大きさで 2 通りに分ける（iPad などの大画面／QR から開くスマホの小画面）。
+//   blocks：同時に表示するブロック数（1 ブロック 1024 シンボル）。増やすほど密になるが、スキュー変更への追従が遅れる。
+//   dotFrac：点の直径を表示画面の幅の何分の 1 にするか。minDot：点の直径の下限 [CSS px]。
+//   SMALL_SCOPE：表示画面の一辺がこれ [CSS px] 未満ならスマホ向けの設定を使う。
+const SCOPE_PROFILE = {
+  large: { blocks: 4, dotFrac: 1 / 110, minDot: 2.2 },   // iPad 13 インチ横置きで表示画面は約 490 px
+  small: { blocks: 3, dotFrac: 1 / 120, minDot: 1.3 },   // スマホ縦で表示画面は約 150〜180 px
+};
+const SMALL_SCOPE = 300;
+const scopeProfile = sc => (sc.size < SMALL_SCOPE ? SCOPE_PROFILE.small : SCOPE_PROFILE.large);
+const PTS_BLOCKS = Math.max(SCOPE_PROFILE.large.blocks, SCOPE_PROFILE.small.blocks); // バッファには多い方だけ貯めておく
+// ptsBuf[s]：方式 s の直近 PTS_BLOCKS ブロック分の点群（古い順）。
+const ptsBuf = {}; SCH.forEach(s => ptsBuf[s] = []);
+// dotSprite：方式色の丸い点を 1 回だけ小さなキャンバスに描いておき、以後は drawImage で貼るだけにする（arc を毎点描くより速い）。
+const dotCache = new Map();
+function dotSprite(color, dia){
+  const key = color + '|' + dia;
+  let c = dotCache.get(key); if (c) return c;
+  const n = Math.ceil(dia) + 2;
+  c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d'); g.fillStyle = color;
+  g.beginPath(); g.arc(n / 2, n / 2, dia / 2, 0, 2 * Math.PI); g.fill();
+  dotCache.set(key, c); return c;
+}
+// drawScopePts：新しいブロックが届いたら点群バッファに積み、前景を描き直す。毎ブロック呼ばれる。
 function drawScopePts(s){
-  const sc = scopes[s], pts = latest[s]; if (!pts || !sc.size) return;
+  const pts = latest[s], buf = ptsBuf[s];
+  if (pts && buf[buf.length - 1] !== pts) { buf.push(pts); if (buf.length > PTS_BLOCKS) buf.shift(); }
+  renderScopePts(s);
+}
+// renderScopePts：保持している直近 PTS_BLOCKS ブロックの点を、古いものほど薄く重ねて描く。
+function renderScopePts(s){
+  const sc = scopes[s], buf = ptsBuf[s]; if (!sc.size || !buf.length) return;
   const ctx = sc.fg.getContext('2d'), S = sc.fg.width, k = S / (2 * RANGE);
-  // 既存の描画を 30% 薄める（destination-out）＝点が尾を引いて見える残光効果。
-  ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
-  ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(0, 0, S, S);
-  // 加算合成（lighter）で方式色の小さな四角を打つ。密集ほど明るくなりヒートマップ風に。
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = T.p[s]; ctx.globalAlpha = 0.62;
-  const r = Math.max(2, 1.6 * sc.dpr), h = r / 2;
-  // pts は [I0,Q0, I1,Q1, …] の並び。各点を座標変換して打点。
-  for (let i = 0; i < pts.length; i += 2) {
-    const x = (pts[i] + RANGE) * k, y = (RANGE - pts[i + 1]) * k;
-    ctx.fillRect(x - h, y - h, r, r);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0, 0, S, S);
+  // 表示画面の大きさで設定を選ぶ（大画面／スマホ）。点の直径は画面幅に比例させ、下限で止める。
+  const pf = scopeProfile(sc), n = Math.min(pf.blocks, buf.length), b0 = buf.length - n;
+  const dia = Math.max(pf.minDot * sc.dpr, S * pf.dotFrac), spr = dotSprite(T.p[s], dia), o = spr.width / 2;
+  ctx.globalCompositeOperation = 'source-over';
+  for (let b = b0; b < buf.length; b++) {
+    // 新しいブロックほど濃く（最新 0.85、最古 0.45 程度）。
+    ctx.globalAlpha = 0.45 + 0.40 * (b - b0 + 1 + pf.blocks - n) / pf.blocks;
+    const pts = buf[b];
+    // pts は [I0,Q0, I1,Q1, …] の並び。各点を座標変換して打点（y は画面下向きが正なので反転）。
+    for (let i = 0; i < pts.length; i += 2) {
+      ctx.drawImage(spr, (pts[i] + RANGE) * k - o, (RANGE - pts[i + 1]) * k - o);
+    }
   }
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
 }
 let lastText = 0;
 // updateReadouts：各画面右上の BER 値・実効 SNR・メーターを、hist（移動窓）の集計から更新。

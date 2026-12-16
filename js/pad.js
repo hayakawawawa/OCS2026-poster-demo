@@ -25,14 +25,9 @@ function drawPad(){
   const px = t2 => (t2 + R) / (2 * R) * S, py = t1 => (R - t1) / (2 * R) * S;
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = T.surface2; ctx.fillRect(0, 0, S, S);
-  ctx.lineWidth = 1;
-  // 格子：0 の軸と 5 ps ごとの線だけ描く（それ以外はスキップ）。
-  for (let v = -R; v <= R; v++) {
-    ctx.strokeStyle = v === 0 ? T.text2 : (v % 5 === 0 ? T.line : 'transparent');
-    if (v % 5 !== 0 && v !== 0) continue;
-    ctx.globalAlpha = v === 0 ? 0.5 : 1;
-    ctx.beginPath(); ctx.moveTo(px(v), 0); ctx.lineTo(px(v), S); ctx.moveTo(0, py(v)); ctx.lineTo(S, py(v)); ctx.stroke();
-  }
+  // 中心のゼロ軸（十字）。縦・横それぞれ 1 本の棒だけ（外枠やエンドの線は描かない）。
+  ctx.strokeStyle = T.text2; ctx.globalAlpha = 0.5; ctx.lineWidth = 1 * d;
+  ctx.beginPath(); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), S); ctx.moveTo(0, py(0)); ctx.lineTo(S, py(0)); ctx.stroke();
   ctx.globalAlpha = 1;
   // paper range
   // 論文 Fig.3 の測定範囲（±5 ps の正方形）を破線で示す。
@@ -40,10 +35,27 @@ function drawPad(){
   ctx.strokeRect(px(-5), py(5), px(5) - px(-5), py(-5) - py(5)); ctx.setLineDash([]);
   ctx.fillStyle = T.acc; ctx.font = `600 ${10.5 * d}px "IBM Plex Sans JP","Hiragino Sans",sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
   ctx.fillText('論文の測定範囲', px(-5) + 4 * d, py(5) - 3 * d);
-  // 軸端の目盛りラベル（±10 ps）。
-  ctx.fillStyle = T.text2; ctx.font = `${10 * d}px "IBM Plex Sans JP","Hiragino Sans",sans-serif`; ctx.textBaseline = 'top';
-  ctx.fillText('−10', 4 * d, py(0) + 3 * d); ctx.textAlign = 'right'; ctx.fillText('+10', S - 4 * d, py(0) + 3 * d);
-  ctx.textAlign = 'left'; ctx.fillText('+10', px(0) + 4 * d, 4 * d); ctx.textBaseline = 'bottom'; ctx.fillText('−10', px(0) + 4 * d, S - 4 * d);
+  // 目盛：中心の十字軸上に tick と数値を振る（横軸＝τ₂ で右が +、縦軸＝τ₁ で上が +）。原点中心の4象限プロット風。
+  // 破線枠の辺＝±5、軸の端＝±10 と読めるので、測定範囲(±5)と可動範囲(±10)を取り違えない。
+  const TICKS = [-10, -5, 5, 10];                           // 0 は中心の十字で示すので省略
+  const tlab = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  const axY = py(0), axX = px(0);                           // 横軸のy・縦軸のx（ともに中央）
+  ctx.font = `${10 * d}px "IBM Plex Sans JP","Hiragino Sans",sans-serif`;
+  ctx.lineJoin = 'round';
+  // 数値に背景色の縁取り（ハロー）を付けて、点線枠や格子線と重なっても読めるようにする。
+  const tickLabel = (txt, x, y, align, baseline) => {
+    ctx.textAlign = align; ctx.textBaseline = baseline;
+    ctx.save(); ctx.strokeStyle = T.surface2; ctx.lineWidth = 3 * d; ctx.strokeText(txt, x, y); ctx.restore();
+    ctx.fillStyle = T.text2; ctx.fillText(txt, x, y);
+  };
+  for (const v of TICKS) {                                  // 横軸（τ₂）：軸の下に数値だけ（目盛線・エンド線は描かない）
+    const x = px(v);
+    tickLabel(tlab(v), x + (v <= -10 ? 2 * d : v >= 10 ? -2 * d : 0), axY + 5 * d,
+      v <= -10 ? 'left' : v >= 10 ? 'right' : 'center', 'top');
+  }
+  for (const v of TICKS) {                                  // 縦軸（τ₁）：軸の左に数値だけ（目盛線・エンド線は描かない）
+    tickLabel(tlab(v), axX - 6 * d, py(v), 'right', v >= 10 ? 'top' : v <= -10 ? 'bottom' : 'middle');
+  }
   // trail
   // 軌跡：古いほど薄く（透明度を i/length に比例）して線でつなぐ＝動かした跡が尾を引く。
   if (trail.length > 1) {

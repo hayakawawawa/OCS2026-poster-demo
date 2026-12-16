@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#11161C">
 <title>ブランチ毎 WL 等化デモ｜サブバンド分割コヒーレント受信</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,9 @@
 <div class="app">
   <header class="top">
     <div class="ttl">
-      <h1>IQ スキューに強いサブバンド分割コヒーレント受信（仮）</h1>
+      <!-- 配布版（QR から開いたスマホ）だけ：発表情報（ポスター番号・発表者・所属・会議）を左上に出す -->
+      <p class="who"><span class="pno">No. 20</span><b>早川 和磨</b>豊田工業大学<span class="sep">OCSシンポジウム</span></p>
+      <h1><span class="t-booth">受信器IQ スキューに強いサブバンド分割コヒーレント受信（仮）</span><span class="t-dist">個別IQ校正を不要とする<wbr>サブバンド分割<wbr>コヒーレント受信</span></h1>
       <p>ブランチ毎 WL 等化のリアルタイム・シミュレーション，100 GBaud DP-16QAM，2 サブバンド</p>
     </div>
     <div class="tabs" role="tablist" aria-label="表示の切り替え">
@@ -112,6 +115,15 @@
         <div class="btns"><button class="btn" id="learnBtn">等化器を初期化して学習を見る</button><button class="btn" id="defBtn" style="flex:0 0 auto">初期設定に戻す</button></div>
       </details>
     </aside>
+
+    <!-- 配布版だけ：本発表の情報（ポスター賞の投票でポスター番号を探しやすくする） -->
+    <section class="card about" aria-label="本発表">
+      <h2>本発表</h2>
+      <p class="a-ttl">個別IQ校正を不要とする<wbr>サブバンド分割<wbr>コヒーレント受信<br><span>～ブランチ別広義線形等化による 100 GBaud伝送実証～</span></p>
+      <p class="a-au"><b class="nw">早川 和磨</b>†，<span class="nw">關塚 太成‡</span>，<span class="nw">久野 拓真‡</span>，<span class="nw">魏 藍天†</span>，<span class="nw">森 洋二郎†</span><br><span>†豊田工業大学　‡名古屋大学</span></p>
+      <p class="a-ev"><span class="nw">OCSシンポジウム</span>　<span class="nw">2026 年 12 月 17 日</span>　<span class="nw">ポスター番号 <b class="pno">No. 20</b></span></p>
+      <p class="a-ev">OFC 2027 にて口頭発表予定</p>
+    </section>
   </main>
 
   <!-- ================= HOW ================= -->
@@ -149,6 +161,9 @@
     </aside>
   </main>
 </div>
+
+<!-- 配布版だけ：しばらく操作がないとシミュレーションを止める（電池と発熱を抑えるため） -->
+<div class="paused" id="paused" hidden><div>一時停止中<small>タップで再開</small></div></div>
 
 <script src="js/engine.js"></script>
 <script src="js/state.js"></script>

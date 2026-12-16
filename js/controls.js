@@ -110,9 +110,27 @@ function updateIdleHint(){ $('#idleHint').classList.toggle('on', padHintShow || 
 // 操作があったことを記録する（アトラクトを解除し、表示を更新、画面スリープも抑止）。各UIから呼ばれる。
 function userAct(){ lastAct = performance.now(); idleAttract = false; updateIdleHint(); keepAwake(); }
 document.addEventListener('pointerdown', () => { lastAct = performance.now(); idleAttract = false; updateIdleHint(); keepAwake(); }, { passive: true });
-// 2 秒ごとに点検: 60 秒以上無操作でデモ表示中なら、自動でゆらぎを始めてヒントを出す。
+// 2 秒ごとに点検。
+//   展示版（iPad）：60 秒以上無操作でデモ表示中なら、自動でゆらぎを始めてヒントを出す（来場者を引き込む）。
+//   配布版（スマホ）：IDLE_PAUSE_MS 以上無操作なら、シミュレーションと描画を止めて「一時停止中」を出す。
+//     Fig. 3 の自動測定中は、見ているだけでも途中で止めないように待つ（測定が終われば止まる）。
+const IDLE_PAUSE_MS = 90000;
 setInterval(() => {
-  if (performance.now() - lastAct > 60000 && !drift && !sweep && currentView === 'demo') { startDrift(); idleAttract = true; updateIdleHint(); }
+  const idle = performance.now() - lastAct;
+  if (DIST) { if (!idlePaused && !sweep && idle > IDLE_PAUSE_MS) pauseForIdle(); return; }
+  if (idle > 60000 && !drift && !sweep && currentView === 'demo') { startDrift(); idleAttract = true; updateIdleHint(); }
 }, 2000);
+// pauseForIdle / resumeFromIdle：配布版の一時停止と再開。ゆらぎ再現も止める。
+function pauseForIdle(){ idlePaused = true; if (drift) stopDrift(); $('#paused').hidden = false; }
+function resumeFromIdle(){
+  if (!idlePaused) return;
+  idlePaused = false; $('#paused').hidden = true; lastAct = performance.now();
+  pump(); startLoop();
+}
+$('#paused').addEventListener('click', resumeFromIdle);
+// スクロールやキー操作も「見ている」とみなして無操作の時間をリセットする。
+for (const ev of ['scroll', 'keydown', 'input']) addEventListener(ev, () => { lastAct = performance.now(); }, { passive: true, capture: true });
+// タブに戻ってきたときも、見に来たとみなしてリセットする（戻った瞬間に止まらないように）。
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lastAct = performance.now(); });
 // 起動時：まだ操作されていないので、最初からヒントを表示（手の絵と一緒に出る）。
 updateIdleHint();

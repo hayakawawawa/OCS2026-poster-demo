@@ -22,6 +22,8 @@ function redrawAllStatic(){ SCH.forEach(s => scopes[s].size && drawScopeBg(s)); 
 function fitTitle(){
   const h1 = $('.ttl h1');
   if (!h1) return;
+  // 配布版は発表題目をそのまま見せたいので、縮めずに折り返す。
+  if (DIST) { h1.style.fontSize = ''; h1.style.whiteSpace = ''; return; }
   // CSS の基準フォントサイズ（上限）。幅の測定前に読む。
   h1.style.fontSize = '';
   const base = parseFloat(getComputedStyle(h1).fontSize);
@@ -88,7 +90,11 @@ if (document.fonts) document.fonts.addEventListener('loadingdone', () => { fitTi
 addEventListener('load', () => { fitTitle(); fitFirstScreen(); });
 
 // frame(now): requestAnimationFrame で毎フレーム呼ばれる描画ループ。now は高精度時刻[ms]。
+// looping：描画ループが回っているか。配布版の一時停止中は止め、再開時に startLoop() で回し直す。
+let looping = false;
+function startLoop(){ if (looping) return; looping = true; lastFrame = performance.now(); requestAnimationFrame(frame); }
 function frame(now){
+  if (idlePaused) { looping = false; return; }
   // 前フレームからの経過秒 dt（最大0.1秒で頭打ち＝タブ復帰時の飛びを防ぐ）。
   const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
   // ゆらぎ再現(ドリフト)が有効ならスキューを少しずつ動かす。
@@ -123,4 +129,4 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { re
 // シミュレーションを開始（Worker 起動、ダメならメインスレッドにフォールバック）。
 initSim();
 // 描画ループ開始。
-requestAnimationFrame(frame);
+startLoop();

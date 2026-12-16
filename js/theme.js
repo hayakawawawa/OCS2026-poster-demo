@@ -65,5 +65,7 @@ if (reqFS && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
 let wake = null;
 // keepAwake: Screen Wake Lock を要求して画面が消えないようにする。非対応やエラーは握りつぶす（必須機能ではない）。
 async function keepAwake(){
+  // 配布版（来場者のスマホ）では画面スリープを妨げない。
+  if (DIST) return;
   try { if ('wakeLock' in navigator && !wake && !document.hidden) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch(e){}
 }
