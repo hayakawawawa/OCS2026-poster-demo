@@ -94,7 +94,11 @@ button,input{ font:inherit; color:inherit; }
 .meter b{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text); border-radius:1px; }
 .meter span{ position:absolute; top:-16px; font-size:10px; color:var(--text-2); transform:translateX(-50%); white-space:nowrap; }
 .screen{ position:relative; flex:1; min-height:0; }
-.screen canvas{ position:absolute; border-radius:8px; }
+.screen{ overflow:hidden; }   /* JS が大きさを決める前の既定サイズ（300px 幅）のキャンバスで、ページが横にはみ出さないように */
+.screen canvas{ position:absolute; border-radius:8px; max-width:100%; max-height:100%; }
+/* 開いた直後に一瞬でも横にはみ出すと、スマホのブラウザが縮小表示のまま固定するため、横方向のはみ出しを出さない */
+html, body{ overflow-x:hidden; }
+canvas{ max-width:100%; }
 
 /* カード自体の幅が狭いとき（画面幅ではなくカード幅で判断）、手法名が1文字ずつ縦積みになって
    コンスタレーションが潰れるのを防ぐ。手法名を1行目（タグの隣）、BER＋実効SNRを2行目に積む。
