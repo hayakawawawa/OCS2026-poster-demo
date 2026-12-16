@@ -71,7 +71,7 @@ button,input{ font:inherit; color:inherit; }
 
 /* ---------- demo layout ---------- */
 .demo{ display:grid; grid-template-columns:minmax(0,1fr) clamp(300px,31vw,390px); grid-template-rows:minmax(0,1fr) 138px; gap:10px; }
-.screens{ grid-column:1; grid-row:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; min-height:0; }
+.screens{ grid-column:1; grid-row:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:1fr 1fr; gap:10px; min-height:0; }
 .trace{ grid-column:1; grid-row:2; }
 .panel{ grid-column:2; grid-row:1 / span 2; overflow:auto; min-height:0; display:flex; flex-direction:column; gap:10px; scrollbar-width:thin; }
 
@@ -96,8 +96,7 @@ button,input{ font:inherit; color:inherit; }
 .screen{ position:relative; flex:1; min-height:0; }
 .screen{ overflow:hidden; }   /* JS が大きさを決める前の既定サイズ（300px 幅）のキャンバスで、ページが横にはみ出さないように */
 .screen canvas{ position:absolute; border-radius:8px; max-width:100%; max-height:100%; }
-/* 開いた直後に一瞬でも横にはみ出すと、スマホのブラウザが縮小表示のまま固定するため、横方向のはみ出しを出さない */
-html, body{ overflow-x:hidden; }
+/* 開いた直後に一瞬でも横にはみ出すと、スマホのブラウザが縮小表示のまま固定するため、キャンバスは枠の幅を超えない */
 canvas{ max-width:100%; }
 
 /* カード自体の幅が狭いとき（画面幅ではなくカード幅で判断）、手法名が1文字ずつ縦積みになって
@@ -192,7 +191,7 @@ details.blk[open] summary::before{ transform:rotate(45deg); }
   .app{ height:auto; min-height:100%; }
   .top{ flex-wrap:wrap; gap:8px 14px; }
   .ttl{ flex-basis:100%; }
-  .demo,.how{ grid-template-columns:1fr; grid-template-rows:auto; }
+  .demo,.how{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto; } /* 中身の文字幅で列が広がらないように（minmax(0,…)） */
   .screens,.trace,.panel{ grid-column:1; grid-row:auto; }
   .screens{ order:1; } .panel{ order:2; } .trace{ order:3; }
   /* 4 つのコンスタレーションは 2×2 のまま、正方形固定をやめて高さを画面の割合で抑える */
