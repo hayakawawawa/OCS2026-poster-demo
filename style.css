@@ -181,8 +181,6 @@ details.blk[open] summary::before{ transform:rotate(45deg); }
 .how-side h3{ margin:0 0 4px; font-size:14.5px; font-weight:700; }
 .how-side p{ margin:0; font-size:13px; line-height:1.7; color:var(--text); }
 .how-side .btn{ margin-top:9px; width:100%; }
-.cite{ font-size:11.5px; color:var(--text-2); line-height:1.6; padding:2px 4px 8px; }
-.cite p{ margin:0 0 6px; }
 
 /* ---------- narrow / portrait ---------- */
 @media (max-width: 900px), (orientation: portrait) and (max-width: 1100px){
@@ -374,19 +372,24 @@ details.blk[open] summary::before{ transform:rotate(45deg); }
   *{ transition:none !important; }
 }
 
-/* ---------- 配布版（ポスターの QR から開いたスマホ。<html class="dist">） ---------- */
-/* 展示版（iPad）では発表情報・本発表カード・一時停止の表示を出さない */
-.who, .t-dist, .about{ display:none; }
-html.dist .t-booth{ display:none; }
-html.dist .t-dist{ display:inline; }
-/* 左上の発表情報：ポスター番号を目立たせて、ポスター賞の投票で番号を探しやすくする */
-html.dist .who{ display:block; margin:0 0 2px; font-size:13px; line-height:1.55; color:var(--text-2); }
-html.dist .who b{ font-size:15px; font-weight:700; color:var(--text); margin-right:.5em; }
+/* ---------- 配布版（スマホ）の発表情報と，iPad 版との出し分け ---------- */
+/* iPad 版（展示）：題目・発表情報などの見出しは出さない（ポスターが横にあるため）。タブは左，外観などは右 */
+html:not(.dist) .ttl{ display:none; }
+html:not(.dist) .tools{ margin-left:auto; }
+@media (max-width: 520px){ html:not(.dist) .ttl{ display:block; } }
+/* 左上の発表情報：ポスター番号を目立たせて、ポスター賞の投票で番号を探しやすくする。
+   .ttl .who とクラスを重ねて、スマホでサブタイトルを隠す .ttl p より優先させる */
+.ttl .who{ display:block; margin:0 0 1px; font-size:13px; line-height:1.55; color:var(--text-2); }
+.ttl .who b{ font-size:15px; font-weight:700; color:var(--text); margin-right:.5em; }
 .pno{ display:inline-block; font-size:13px; font-weight:800; color:#0F2747; background:#F2C230; border-radius:5px; padding:0 7px; margin-right:.6em; line-height:1.6; vertical-align:1px; }
 .who .sep{ margin-left:8px; padding-left:8px; border-left:1px solid var(--line); font-size:12px; }
+/* スマホでは題目を縮めずに折り返す（区切りは <wbr> の位置だけ） */
 html.dist .ttl h1{ font-size:16px; line-height:1.4; white-space:normal; word-break:keep-all; }
 /* 末尾の「本発表」カード */
+.about{ display:none; }
+/* 「本発表」カードはスマホだけ（JS の判定に頼らず、画面幅でも出す） */
 html.dist .about{ display:block; grid-column:1 / -1; order:4; padding:12px 14px 14px; }
+@media (max-width: 520px){ .about{ display:block; grid-column:1 / -1; order:4; padding:12px 14px 14px; } }
 .about .a-ttl{ word-break:keep-all; }
 .about .nw{ white-space:nowrap; }
 /* ごく狭い画面（幅 360px 未満）では会議名を省き、番号と発表者名を 1 行に保つ */

@@ -10,15 +10,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- ?v=… はキャッシュ対策：更新のたびに値を変えると，スマホに残った古い CSS / JS が新しい HTML と混ざらない -->
-<link rel="stylesheet" href="style.css?v=20261216b">
+<link rel="stylesheet" href="style.css?v=20261216g">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="ttl">
-      <!-- 配布版（QR から開いたスマホ）だけ：発表情報（ポスター番号・発表者・所属・会議）を左上に出す -->
+      <!-- 配布版（スマホ）だけ：発表情報（ポスター番号・発表者・所属・会議）とポスターの題目。iPad 版では見出しごと出さない -->
       <p class="who"><span class="pno">No. 20</span><b>早川 和磨</b>豊田工業大学<span class="sep">OCSシンポジウム</span></p>
-      <h1><span class="t-booth">受信器IQ スキューに強いサブバンド分割コヒーレント受信（仮）</span><span class="t-dist">個別IQ校正を不要とする<wbr>サブバンド分割<wbr>コヒーレント受信</span></h1>
+      <h1>個別IQ校正を不要とする<wbr>サブバンド分割<wbr>コヒーレント受信</h1>
       <p>ブランチ毎 WL 等化のリアルタイム・シミュレーション，100 GBaud DP-16QAM，2 サブバンド</p>
     </div>
     <div class="tabs" role="tablist" aria-label="表示の切り替え">
@@ -66,7 +66,7 @@
 
     <aside class="panel">
       <section class="card blk" id="skewBlk">
-        <div class="blk-h"><h2>IQ スキュー</h2><span class="hint" id="idleHint">指でドラッグして動かせます</span></div>
+        <div class="blk-h"><h2>IQ スキュー</h2><span class="hint" id="idleHint">指で動かせます</span></div>
         <!-- スマホでは skew-grid をグリッドにして τ₁=パッド左の縦スライダー / τ₂=パッド下の横スライダー に配置（PCでは従来の縦積み）。ボタンはグリッド外に出し、列幅がパッド幅のままになるようにする（τ₂ がパッドとずれないため） -->
         <div class="skew-grid">
           <div class="padwrap">
@@ -85,7 +85,7 @@
       </section>
 
       <section class="card blk" id="mapBlk">
-        <div class="blk-h"><h2>BER マップ</h2><span class="note" id="mapCond">Fig. 3 と同じ軸，±5 ps</span></div>
+        <div class="blk-h"><h2>BER マップ</h2><span class="note" id="mapCond"></span></div>
         <div class="maps">
           <figure style="--c:var(--sA)"><canvas data-m="A"></canvas><figcaption>A</figcaption></figure>
           <figure style="--c:var(--sB)"><canvas data-m="B"></canvas><figcaption>B</figcaption></figure>
@@ -94,7 +94,7 @@
         </div>
         <div class="cbar"><span>BER 10⁻⁴</span><i></i><span>10⁻¹</span></div>
         <div class="btns">
-          <button class="btn" id="sweepBtn">Fig. 3 を自動測定</button>
+          <button class="btn" id="sweepBtn">全点を自動測定</button>
           <button class="btn" id="clearBtn" style="flex:0 0 auto">消去</button>
         </div>
         <p class="status" id="mapStatus">スキューを 1 ps 刻みの点で止めると，その点の BER が記録されます．</p>
@@ -103,7 +103,7 @@
       <details class="card blk" id="more">
         <summary>ほかの不完全性とアブレーション</summary>
         <p class="sub-h">雑音</p>
-        <label class="sl"><span>OSNR</span><input type="range" id="snr" min="10" max="24" step="0.5" value="17"><output class="num" id="snro">26.0 dB</output></label>
+        <label class="sl"><span>OSNR</span><input type="range" id="snr" min="10" max="24" step="0.5" value="20"><output class="num" id="snro">29.0 dB</output></label>
         <p class="sub-h">IQ 振幅不平衡</p>
         <label class="sl" style="--k:var(--sb1)"><span><b>#1</b></span><input type="range" id="amp1" min="-2" max="2" step="0.1" value="0"><output class="num" id="amp1o">0.0 dB</output></label>
         <label class="sl" style="--k:var(--sb2)"><span><b>#2</b></span><input type="range" id="amp2" min="-2" max="2" step="0.1" value="0"><output class="num" id="amp2o">0.0 dB</output></label>
@@ -117,13 +117,12 @@
       </details>
     </aside>
 
-    <!-- 配布版だけ：本発表の情報（ポスター賞の投票でポスター番号を探しやすくする） -->
+    <!-- スマホだけ：本発表の情報（ポスター賞の投票でポスター番号を探しやすくする） -->
     <section class="card about" aria-label="本発表">
       <h2>本発表</h2>
       <p class="a-ttl">個別IQ校正を不要とする<wbr>サブバンド分割<wbr>コヒーレント受信<br><span>～ブランチ別広義線形等化による 100 GBaud伝送実証～</span></p>
       <p class="a-au"><b class="nw">早川 和磨</b>†，<span class="nw">關塚 太成‡</span>，<span class="nw">久野 拓真‡</span>，<span class="nw">魏 藍天†</span>，<span class="nw">森 洋二郎†</span><br><span>†豊田工業大学　‡名古屋大学</span></p>
       <p class="a-ev"><span class="nw">OCSシンポジウム</span>　<span class="nw">2026 年 12 月 17 日</span>　<span class="nw">ポスター番号 <b class="pno">No. 20</b></span></p>
-      <p class="a-ev">OFC 2027 にて口頭発表予定</p>
     </section>
   </main>
 
@@ -155,10 +154,6 @@
         <p>既知シンボルから理想波形を作り，逆キャリア再生，サブバンド分割，LO 周波数ずれ δ<sub>k</sub> を含む周波数シフトで各ブランチの所望信号を生成します．NLMS がスキューと偏波回転をまとめて吸収するので，フロントエンドごとの校正は要りません．</p>
         <button class="btn" id="tryLearn">デモで学習の様子を見る</button>
       </section>
-      <div class="cite">
-        <p>K. Hayakawa, T. Sekizuka, T. Kuno, L. Wei, Y. Mori, “Sub-Band-Divided Coherent Reception Without Individual IQ-Skew Calibration via Per-Branch WL Equalization.” 豊田工業大学，名古屋大学</p>
-        <p>このデモの条件：100 GBaud DP-16QAM（ロールオフ 0.1），SMF 500 km の波長分散，ASE 雑音，LO = f₀ ± 25 GHz の 2 サブバンド，フロントエンド帯域 33 GHz，BPF は 2 GHz の cos² 遷移，データ支援 NLMS（25 タップ，2 サンプル/シンボル）．ブラウザで動かすため，レーザ位相雑音は省略し（θ(t) = 0），タップ数を論文の 128 から減らしています．実験結果は論文の Fig. 3 です．</p>
-      </div>
     </aside>
   </main>
 </div>
@@ -166,16 +161,16 @@
 <!-- 配布版だけ：しばらく操作がないとシミュレーションを止める（電池と発熱を抑えるため） -->
 <div class="paused" id="paused" hidden><div>一時停止中<small>タップで再開</small></div></div>
 
-<script src="js/engine.js?v=20261216b"></script>
-<script src="js/state.js?v=20261216b"></script>
-<script src="js/utils.js?v=20261216b"></script>
-<script src="js/theme.js?v=20261216b"></script>
-<script src="js/sim.js?v=20261216b"></script>
-<script src="js/scopes.js?v=20261216b"></script>
-<script src="js/pad.js?v=20261216b"></script>
-<script src="js/maps.js?v=20261216b"></script>
-<script src="js/controls.js?v=20261216b"></script>
-<script src="js/views.js?v=20261216b"></script>
-<script src="js/main.js?v=20261216b"></script>
+<script src="js/engine.js?v=20261216g"></script>
+<script src="js/state.js?v=20261216g"></script>
+<script src="js/utils.js?v=20261216g"></script>
+<script src="js/theme.js?v=20261216g"></script>
+<script src="js/sim.js?v=20261216g"></script>
+<script src="js/scopes.js?v=20261216g"></script>
+<script src="js/pad.js?v=20261216g"></script>
+<script src="js/maps.js?v=20261216g"></script>
+<script src="js/controls.js?v=20261216g"></script>
+<script src="js/views.js?v=20261216g"></script>
+<script src="js/main.js?v=20261216g"></script>
 </body>
 </html>
